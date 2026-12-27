@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InvestCRM — Управление инвестиционными портфелями</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <rect width="32" height="32" rx="8" fill="#2563eb"/>
+                        <path d="M8 20L12 12L16 18L20 10L24 16" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>InvestCRM</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-page="dashboard">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                    Дашборд
+                </a>
+                <a href="#" class="nav-item" data-page="portfolios">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                    Портфели
+                </a>
+                <a href="#" class="nav-item" data-page="scenarios">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    Сценарии
+                </a>
+                <a href="#" class="nav-item" data-page="analytics">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    Аналитика
+                </a>
+                <a href="#" class="nav-item" data-page="clients">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    Клиенты
+                </a>
+                <a href="#" class="nav-item" data-page="reports">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    Отчеты
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user">
+                    <div class="user-avatar">M</div>
+                    <div class="user-info">
+                        <div class="user-name">Monako</div>
+                        <div class="user-role">Аналитик</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Header -->
+            <header class="header">
+                <h1 id="page-title">Дашборд</h1>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="exportData()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Экспорт
+                    </button>
+                    <button class="btn btn-primary" onclick="showAddModal()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Новая сделка
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Page -->
+            <div class="page active" id="page-dashboard">
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Общая стоимость</div>
+                        <div class="stat-value" id="total-value">$1,000.00</div>
+                        <div class="stat-change positive">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                            +38.3% за 3 года (базовый)
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Доходность (CAGR)</div>
+                        <div class="stat-value" id="cagr-value">11.4%</div>
+                        <div class="stat-change positive">Базовый сценарий</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Активов в портфеле</div>
+                        <div class="stat-value" id="assets-count">6</div>
+                        <div class="stat-change neutral">3 класса активов</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Риск (волатильность)</div>
+                        <div class="stat-value" id="risk-value">Высокий</div>
+                        <div class="stat-change negative">Просадка до -30%</div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="charts-row">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Структура портфеля</h3>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="portfolioPieChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card wide">
+                        <div class="chart-header">
+                            <h3>Сценарии доходности (3 года)</h3>
+                            <div class="chart-legend">
+                                <span class="legend-item"><span class="dot red"></span>Пессимистичный</span>
+                                <span class="legend-item"><span class="dot blue"></span>Базовый</span>
+                                <span class="legend-item"><span class="dot green"></span>Оптимистичный</span>
+                            </div>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="scenariosLineChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Portfolio Table -->
+                <div class="table-card">
+                    <div class="table-header">
+                        <h3>Текущий портфель</h3>
+                        <div class="table-filters">
+                            <select id="filter-asset-type">
+                                <option value="all">Все активы</option>
+                                <option value="stock">Акции</option>
+                                <option value="bond">Облигации</option>
+                                <option value="crypto">Криптовалюта</option>
+                            </select>
+                        </div>
+                    </div>
+                    <table class="data-table" id="portfolio-table">
+                        <thead>
+                            <tr>
+                                <th>Актив</th>
+                                <th>Класс</th>
+                                <th>Тикер</th>
+                                <th>Доля</th>
+                                <th>Сумма</th>
+                                <th>Базовый CAGR</th>
+                                <th>Стоимость через 3 года</th>
+                                <th>Прибыль</th>
+                                <th>Статус</th>
+                            </tr>
+                        </thead>
+                        <tbody id="portfolio-tbody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Portfolios Page -->
+            <div class="page" id="page-portfolios">
+                <div class="portfolios-grid" id="portfolios-grid">
+                </div>
+            </div>
+
+            <!-- Scenarios Page -->
+            <div class="page" id="page-scenarios">
+                <div class="scenarios-container">
+                    <div class="scenario-card pessimistic">
+                        <div class="scenario-header">
+                            <div class="scenario-icon">🔴</div>
+                            <div>
+                                <h3>Пессимистичный</h3>
+                                <p>Высокие ставки, слабый спрос, медвежий рынок</p>
+                            </div>
+                        </div>
+                        <div class="scenario-stats">
+                            <div class="scenario-stat">
+                                <div class="scenario-stat-value">$881</div>
+                                <div class="scenario-stat-label">Итоговая сумма</div>
+                            </div>
+                            <div class="scenario-stat">
+                                <div class="scenario-stat-value negative">−11.9%</div>
+                                <div class="scenario-stat-label">Общая доходность</div>
+                            </div>
+                            <div class="scenario-stat">
+                                <div class="scenario-stat-value negative">−4.1%</div>
+                                <div class="scenario-stat-label">CAGR</div>
+                            </div>
+                        </div>
+                        <div class="scenario-assets" id="scenario-pessimistic">
+                        </div>
+                    </div>
+
+                    <div class="scenario-card base">
+                        <div class="scenario-header">
+                            <div class="scenario-icon">🔵</div>
+                            <div>
+                                <h3>Базовый</h3>
+                                <p>Постепенное восстановление, умеренный рост</p>
+                            </div>
+                        </div>
+                        <div class="scenario-stats">
+                            <div class="scenario-stat">
+                                <div class="scenario-stat-value">$1,383</div>
+                                <div class="scenario-stat-label">Итоговая сумма</div>
+                            </div>
+                            <div class="scenario-stat">
+                                <div class="scenario-stat-value positive">+38.3%</div>
+                                <div class="scenario-stat-label">Общая доходность</div>
+                            </div>
+                            <div class="scenario-stat">
+                                <div class="scenario-stat-value positive">+11.4%</div>
+                                <div class="scenario-stat-label">CAGR</div>
+                            </div>
+                        </div>
+                        <div class="scenario-assets" id="scenario-base">
+                        </div>
+                    </div>
+
+                    <div class="scenario-card optimistic">
+                        <div class="scenario-header">
+                            <div class="scenario-icon">🟢</div>
+                            <div>
+                                <h3>Оптимистичный</h3>
+                                <p>Мощное восстановление, бычий рынок крипты</p>
+                            </div>
+                        </div>
+                        <div class="scenario-stats">
+                            <div class="scenario-stat">
+                                <div class="scenario-stat-value">$1,858</div>
+                                <div class="scenario-stat-label">Итоговая сумма</div>
+                            </div>
+                            <div class="scenario-stat">
+                                <div class="scenario-stat-value positive">+85.8%</div>
+                                <div class="scenario-stat-label">Общая доходность</div>
+                            </div>
+                            <div class="scenario-stat">
+                                <div class="scenario-stat-value positive">+22.9%</div>
+                                <div class="scenario-stat-label">CAGR</div>
+                            </div>
+                        </div>
+                        <div class="scenario-assets" id="scenario-optimistic">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-card full-width">
+                    <div class="chart-header">
+                        <h3>Сравнение вклада активов по сценариям</h3>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="comparisonBarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Page -->
+            <div class="page" id="page-analytics">
+                <div class="analytics-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Распределение по классам активов</h3>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="assetClassChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Риск/Доходность по активам</h3>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="riskReturnChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card wide">
+                        <div class="chart-header">
+                            <h3>Динамика портфеля по годам (базовый сценарий)</h3>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="yearlyDynamicsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <h4>Sharpe Ratio (оценка)</h4>
+                        <div class="metric-value">0.65</div>
+                        <p>Низкий — высокая волатильность компенсируется доходностью</p>
+                    </div>
+                    <div class="metric-card">
+                        <h4>Максимальная просадка</h4>
+                        <div class="metric-value negative">−30%</div>
+                        <p>Возможная просадка в пессимистичном сценарии</p>
+                    </div>
+                    <div class="metric-card">
+                        <h4>Бета (относительно мирового рынка)</h4>
+                        <div class="metric-value">1.15</div>
+                        <p>Портфель волатильнее мирового рынка</p>
+                    </div>
+                    <div class="metric-card">
+                        <h4>Диверсификация</h4>
+                        <div class="metric-value">Средняя</div>
+                        <p>3 класса, 2 страны, 6 активов</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Clients Page -->
+            <div class="page" id="page-clients">
+                <div class="clients-header">
+                    <div class="search-box">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input type="text" placeholder="Поиск клиентов..." id="client-search">
+                    </div>
+                    <button class="btn btn-primary" onclick="showAddClientModal()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Добавить клиента
+                    </button>
+                </div>
+                <div class="clients-table-card">
+                    <table class="data-table" id="clients-table">
+                        <thead>
+                            <tr>
+                                <th>Клиент</th>
+                                <th>Портфель</th>
+                                <th>Сумма</th>
+                                <th>Доходность</th>
+                                <th>Риск-профиль</th>
+                                <th>Статус</th>
+                                <th>Последняя активность</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clients-tbody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Reports Page -->
+            <div class="page" id="page-reports">
+                <div class="reports-grid">
+                    <div class="report-card" onclick="generateReport('portfolio')">
+                        <div class="report-icon">📊</div>
+                        <h3>Отчет по портфелю</h3>
+                        <p>Полный анализ текущего портфеля со всеми метриками</p>
+                    </div>
+                    <div class="report-card" onclick="generateReport('scenarios')">
+                        <div class="report-icon">📈</div>
+                        <h3>Сценарный анализ</h3>
+                        <p>Сравнение трех сценариев с детальным разбором</p>
+                    </div>
+                    <div class="report-card" onclick="generateReport('performance')">
+                        <div class="report-icon">📉</div>
+                        <h3>Анализ доходности</h3>
+                        <p>Историческая и прогнозная доходность по активам</p>
+                    </div>
+                    <div class="report-card" onclick="generateReport('risk')">
+                        <div class="report-icon">⚠️</div>
+                        <h3>Риск-анализ</h3>
+                        <p>Оценка рисков, валютных и санкционных факторов</p>
+                    </div>
+                </div>
+                <div class="report-output" id="report-output">
+                    <div class="report-placeholder">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        <p>Выберите отчет для генерации</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal" id="modal">
+            <div class="modal-header">
+                <h3 id="modal-title">Новая сделка</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body">
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
